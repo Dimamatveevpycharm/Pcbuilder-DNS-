@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}{{ component.name }} — PC Builder{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumb">
+        <a href="{{ url_for('main.catalog') }}">Каталог</a>
+        <span>→</span>
+        <a href="{{ url_for('main.catalog') }}#category-{{ component.category.code }}">{{ component.category.name }}</a>
+        <span>→</span>
+        <span>{{ component.name }}</span>
+    </nav>
+
+    <div class="component-detail">
+        <div class="component-detail-main">
+            <div class="component-detail-image">
+                {% if component.image_url %}
+                    <img src="{{ component.image_url }}" alt="{{ component.name }}">
+                {% else %}
+                    <div class="no-image">🖥️</div>
+                {% endif %}
+            </div>
+
+            <div class="component-detail-info">
+                <span class="component-category-badge">{{ component.category.name }}</span>
+
+                <h1>{{ component.name }}</h1>
+
+                {% if component.brand %}
+                    <p class="component-brand">Бренд: <strong>{{ component.brand }}</strong></p>
+                {% endif %}
+
+                <div class="component-price-block">
+                    <span class="price-value">{{ "{:,.0f}".format(component.price).replace(",", " ") }} ₽</span>
+
+                    <span class="stock-status {% if component.stock == 0 %}out{% elif component.stock < 5 %}low{% endif %}">
+                        {% if component.stock > 10 %}
+                            ✓ В наличии
+                        {% elif component.stock > 0 %}
+                            ⚠ Осталось {{ component.stock }} шт.
+                        {% else %}
+                            ✕ Нет в наличии
+                        {% endif %}
+                    </span>
+                </div>
+
+                {% if component.description %}
+                    <div class="component-description">
+                        <h3>Описание</h3>
+                        <p>{{ component.description }}</p>
+                    </div>
+                {% endif %}
+
+                {% if current_user.is_authenticated and component.stock > 0 %}
+                    <div class="component-actions">
+                        <a href="{{ url_for('builder.index') }}" class="btn btn-primary">
+                            Добавить в сборку
+                        </a>
+                    </div>
+                {% elif not current_user.is_authenticated %}
+                    <div class="component-actions">
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-primary">
+                            Войти, чтобы добавить в сборку
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if component.specs %}
+        <div class="component-specs-full">
+            <h3>Характеристики</h3>
+            <table class="specs-table">
+                {% for key, value in component.specs.items() %}
+                <tr>
+                    <td>{{ key }}</td>
+                    <td>
+                        {% if value is iterable and value is not string %}
+                            {{ value | join(', ') }}
+                        {% else %}
+                            {{ value }}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}PC Builder — Собери компьютер мечты{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Hero секция -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Собери компьютер своей мечты</h1>
+            <p>Выбирай комплектующие, проверяй совместимость, оформляй заказ</p>
+            <div class="hero-buttons">
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('builder.new_build') }}" class="btn btn-primary btn-lg">
+                        Начать сборку
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">
+                        Начать сборку
+                    </a>
+                {% endif %}
+                <a href="{{ url_for('main.catalog') }}" class="btn btn-outline btn-lg">
+                    Смотреть каталог
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Готовые сборки -->
+    {% if templates %}
+    <section class="section">
+        <h2 class="section-title">Готовые сборки</h2>
+        <p class="section-subtitle">Проверенные конфигурации от наших специалистов</p>
+
+        <div class="builds-grid">
+            {% for build in templates %}
+            <div class="build-card build-type-{{ build.build_type }}">
+                <div class="build-card-header">
+                    {% if build.build_type == 'office' %}
+                        <span class="build-icon">💼</span>
+                        <span class="build-type-label">Офисный</span>
+                    {% elif build.build_type == 'gaming' %}
+                        <span class="build-icon">🎮</span>
+                        <span class="build-type-label">Игровой</span>
+                    {% elif build.build_type == 'workstation' %}
+                        <span class="build-icon">🎨</span>
+                        <span class="build-type-label">Рабочая станция</span>
+                    {% else %}
+                        <span class="build-icon">🖥️</span>
+                        <span class="build-type-label">Сборка</span>
+                    {% endif %}
+                </div>
+                <div class="build-card-body">
+                    <h3>{{ build.name }}</h3>
+                    <p class="build-description">{{ build.description or 'Готовая конфигурация' }}</p>
+
+                    <div class="build-specs">
+                        {% for item in build.items[:4] %}
+                            <span class="spec-tag">{{ item.component.category.code }}: {{ item.component.name[:20] }}{% if item.component.name|length > 20 %}...{% endif %}</span>
+                        {% endfor %}
+                        {% if build.items|length > 4 %}
+                            <span class="spec-tag">+{{ build.items|length - 4 }} ещё</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="build-price">
+                        {{ "{:,.0f}".format(build.total_price).replace(",", " ") }} ₽
+                    </div>
+                </div>
+                <div class="build-card-footer">
+                    {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('builder.from_template', template_id=build.id) }}" class="btn btn-primary btn-block">
+                            Собрать такой же
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-block">
+                            Собрать такой же
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Преимущества -->
+    <section class="section features-section">
+        <h2 class="section-title">Почему мы?</h2>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">✅</div>
+                <h3>Проверка совместимости</h3>
+                <p>Автоматическая проверка всех компонентов на совместимость</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💰</div>
+                <h3>Честные цены</h3>
+                <p>Актуальные цены и наличие товаров в реальном времени</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔧</div>
+                <h3>Профессиональная сборка</h3>
+                <p>Сборка и тестирование специалистами</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📦</div>
+                <h3>Быстрая доставка</h3>
+                <p>Доставка по всей России с отслеживанием</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Популярные компоненты -->
+    {% if popular_components %}
+    <section class="section">
+        <h2 class="section-title">Популярные компоненты</h2>
+
+        <div class="components-grid">
+            {% for component in popular_components %}
+            <div class="component-card">
+                <div class="component-category">{{ component.category.name }}</div>
+                <h4 class="component-name">{{ component.name }}</h4>
+                <div class="component-price">{{ "{:,.0f}".format(component.price).replace(",", " ") }} ₽</div>
+                <div class="component-stock {% if component.stock < 5 %}low-stock{% endif %}">
+                    {% if component.stock > 10 %}
+                        В наличии
+                    {% elif component.stock > 0 %}
+                        Осталось {{ component.stock }} шт.
+                    {% else %}
+                        Нет в наличии
+                    {% endif %}
+                </div>
+                <a href="{{ url_for('main.component_detail', component_id=component.id) }}" class="btn btn-outline btn-sm">
+                    Подробнее
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

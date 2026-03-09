@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Профиль — PC Builder{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="page-title">Мой профиль</h1>
+
+    <div class="profile-layout">
+        <div class="profile-card">
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    {{ current_user.username[0].upper() }}
+                </div>
+                <div class="profile-name">
+                    <h2>{{ current_user.full_name }}</h2>
+                    <p class="username">@{{ current_user.username }}</p>
+                </div>
+            </div>
+
+            <div class="profile-info">
+                <div class="info-row">
+                    <span class="info-label">Email:</span>
+                    <span class="info-value">{{ current_user.email }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Телефон:</span>
+                    <span class="info-value">{{ current_user.phone or 'Не указан' }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Адрес:</span>
+                    <span class="info-value">{{ current_user.address or 'Не указан' }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Дата регистрации:</span>
+                    <span class="info-value">{{ current_user.created_at.strftime('%d.%m.%Y') }}</span>
+                </div>
+                {% if current_user.last_login %}
+                <div class="info-row">
+                    <span class="info-label">Последний вход:</span>
+                    <span class="info-value">{{ current_user.last_login.strftime('%d.%m.%Y %H:%M') }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="profile-actions">
+                <a href="{{ url_for('profile.edit') }}" class="btn btn-outline">
+                    Редактировать профиль
+                </a>
+                <a href="{{ url_for('profile.change_password') }}" class="btn btn-outline">
+                    Сменить пароль
+                </a>
+            </div>
+        </div>
+
+        <div class="profile-stats">
+            <div class="stat-card">
+                <div class="stat-value">{{ current_user.builds|length }}</div>
+                <div class="stat-label">Сборок</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ current_user.orders|length }}</div>
+                <div class="stat-label">Заказов</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

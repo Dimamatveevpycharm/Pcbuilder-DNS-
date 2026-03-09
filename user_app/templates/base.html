@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PC Builder{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Навигация -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="{{ url_for('main.index') }}" class="logo">
+                🖥️ PC Builder
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="{{ url_for('main.index') }}">Главная</a></li>
+                <li><a href="{{ url_for('main.catalog') }}">Каталог</a></li>
+                {% if current_user.is_authenticated %}
+                    <li><a href="{{ url_for('builder.index') }}">Конструктор</a></li>
+                    <li><a href="{{ url_for('orders.index') }}">Мои заказы</a></li>
+                {% endif %}
+                <li><a href="{{ url_for('orders.track') }}">Отследить заказ</a></li>
+            </ul>
+
+            <div class="nav-auth">
+                {% if current_user.is_authenticated %}
+                    <div class="user-menu">
+                        <span class="user-name">{{ current_user.username }}</span>
+                        <div class="dropdown">
+                            <a href="{{ url_for('profile.index') }}">Профиль</a>
+                            {% if current_user.is_admin %}
+                                <a href="#" class="admin-link">Админ-панель (Desktop)</a>
+                            {% endif %}
+                            <a href="{{ url_for('auth.logout') }}">Выйти</a>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline">Войти</a>
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Регистрация</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash сообщения -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-container container">
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">
+                        {{ message }}
+                        <button class="flash-close" onclick="this.parentElement.remove()">×</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Основной контент -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Футер -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>PC Builder</h4>
+                    <p>Собери компьютер своей мечты</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Навигация</h4>
+                    <ul>
+                        <li><a href="{{ url_for('main.catalog') }}">Каталог</a></li>
+                        <li><a href="{{ url_for('builder.index') }}">Конструктор</a></li>
+                        <li><a href="{{ url_for('orders.track') }}">Отследить заказ</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Контакты</h4>
+                    <p>📧 info@pcbuilder.local</p>
+                    <p>📞 +7 (999) 123-45-67</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2024 PC Builder. Курсовой проект.</p>
+            </div>
+        </div>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

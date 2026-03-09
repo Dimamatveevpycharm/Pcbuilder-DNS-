@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Отслеживание заказа — PC Builder{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="track-container">
+        <h1>Отслеживание заказа</h1>
+        <p class="track-subtitle">Введите номер заказа для проверки статуса</p>
+
+        <form method="GET" class="track-form">
+            <div class="track-input-group">
+                <input type="text" name="number" placeholder="Например: PC-20240115-ABC123"
+                       value="{{ request.args.get('number', '') }}" required>
+                <button type="submit" class="btn btn-primary">Найти</button>
+            </div>
+        </form>
+
+        {% if searched %}
+            {% if order %}
+            <div class="track-result">
+                <div class="track-result-header">
+                    <h2>Заказ #{{ order.order_number }}</h2>
+                    <span class="order-status status-{{ order.status }}">
+                        {{ OrderStatusInfo.get_name(order.status) }}
+                    </span>
+                </div>
+
+                <div class="track-info">
+                    <p><strong>Дата заказа:</strong> {{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
+                    <p><strong>Сумма:</strong> {{ "{:,.0f}".format(order.total_price).replace(",", " ") }} ₽</p>
+                    {% if order.tracking_number %}
+                        <p><strong>Трек-номер:</strong> {{ order.tracking_number }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Прогресс -->
+                <div class="order-progress track-progress">
+                    {% set statuses = ['pending', 'confirmed', 'paid', 'assembling', 'testing', 'shipping', 'delivered'] %}
+                    {% set current_index = statuses.index(order.status) if order.status in statuses else -1 %}
+
+                    {% for status in statuses %}
+                        {% set index = loop.index0 %}
+                        <div class="progress-step {% if index < current_index %}completed{% elif index == current_index %}current{% endif %}">
+                            <div class="step-dot"></div>
+                            <div class="step-label">{{ OrderStatusInfo.get_name(status) }}</div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- История -->
+                <div class="track-history">
+                    <h3>История</h3>
+                    {% for record in order.history|reverse %}
+                    <div class="history-item">
+                        <span class="history-date">{{ record.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
+                        <span class="history-status">{{ OrderStatusInfo.get_name(record.new_status) }}</span>
+                        {% if record.comment %}
+                            <span class="history-comment">{{ record.comment }}</span>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <div class="track-not-found">
+                <p>❌ Заказ с номером <strong>{{ request.args.get('number') }}</strong> не найден</p>
+                <p>Проверьте правильность введённого номера</p>
+            </div>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

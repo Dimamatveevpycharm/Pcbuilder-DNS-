@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Мои сборки — PC Builder{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Мои сборки</h1>
+        <a href="{{ url_for('builder.new_build') }}" class="btn btn-primary">
+            + Новая сборка
+        </a>
+    </div>
+
+    {% if user_builds %}
+    <section class="section">
+        <div class="builds-list">
+            {% for build in user_builds %}
+            <div class="build-list-item">
+                <div class="build-list-info">
+                    <h3>
+                        <a href="{{ url_for('builder.edit', build_id=build.id) }}">
+                            {{ build.name }}
+                        </a>
+                    </h3>
+                    <div class="build-meta">
+                        <span class="build-type-badge type-{{ build.build_type }}">
+                            {{ build.build_type }}
+                        </span>
+                        <span class="build-date">
+                            Обновлено: {{ build.updated_at.strftime('%d.%m.%Y %H:%M') }}
+                        </span>
+                        {% if build.is_complete %}
+                            <span class="badge badge-success">Готова</span>
+                        {% else %}
+                            <span class="badge badge-warning">Не завершена</span>
+                        {% endif %}
+                        {% if not build.compatibility_ok %}
+                            <span class="badge badge-danger">Есть проблемы</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="build-list-price">
+                    {{ "{:,.0f}".format(build.total_price).replace(",", " ") }} ₽
+                </div>
+
+                <div class="build-list-actions">
+                    <a href="{{ url_for('builder.edit', build_id=build.id) }}" class="btn btn-outline btn-sm">
+                        Редактировать
+                    </a>
+
+                    <a href="{{ url_for('builder.export_pdf', build_id=build.id) }}"
+                       class="btn btn-outline btn-sm" title="Скачать PDF">
+                        📄 PDF
+                    </a>
+
+                    {% if build.is_complete and build.compatibility_ok %}
+                        <a href="{{ url_for('builder.checkout', build_id=build.id) }}" class="btn btn-primary btn-sm">
+                            Заказать
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">🖥️</div>
+        <h2>У вас пока нет сборок</h2>
+        <p>Создайте свою первую сборку или выберите из готовых шаблонов</p>
+        <a href="{{ url_for('builder.new_build') }}" class="btn btn-primary">
+            Создать сборку
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Шаблоны -->
+    {% if templates %}
+    <section class="section">
+        <h2 class="section-title">Готовые шаблоны</h2>
+        <p class="section-subtitle">Выберите шаблон и настройте под себя</p>
+
+        <div class="builds-grid">
+            {% for build in templates %}
+            <div class="build-card build-type-{{ build.build_type }}">
+                <div class="build-card-header">
+                    {% if build.build_type == 'office' %}
+                        <span class="build-icon">💼</span>
+                        <span class="build-type-label">Офисный</span>
+                    {% elif build.build_type == 'gaming' %}
+                        <span class="build-icon">🎮</span>
+                        <span class="build-type-label">Игровой</span>
+                    {% elif build.build_type == 'workstation' %}
+                        <span class="build-icon">🎨</span>
+                        <span class="build-type-label">Для 3D/рендера</span>
+                    {% endif %}
+                </div>
+                <div class="build-card-body">
+                    <h3>{{ build.name }}</h3>
+                    <p>{{ build.description or 'Готовая конфигурация' }}</p>
+                    <div class="build-price">
+                        {{ "{:,.0f}".format(build.total_price).replace(",", " ") }} ₽
+                    </div>
+                </div>
+                <div class="build-card-footer">
+                    <a href="{{ url_for('builder.from_template', template_id=build.id) }}" class="btn btn-outline btn-block">
+                        Использовать шаблон
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}{{ build.name }} — PC Builder{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumb">
+        <a href="{{ url_for('builder.index') }}">Мои сборки</a>
+        <span>→</span>
+        <span>{{ build.name }}</span>
+    </nav>
+
+    <div class="builder-layout">
+        <!-- Левая колонка: выбор компонентов -->
+        <div class="builder-components">
+            <h2>Компоненты</h2>
+
+            {% for category in categories %}
+            <div class="component-category-block">
+                <div class="category-header" onclick="toggleCategory('{{ category.code }}')">
+                    <h3>
+                        {{ category.name }}
+                        {% if category.is_required %}
+                            <span class="required-mark">*</span>
+                        {% endif %}
+                        {% if category.allow_multiple %}
+                            <span class="badge badge-info">до {{ category.max_quantity }} шт.</span>
+                        {% endif %}
+                    </h3>
+                    <span class="toggle-icon">▼</span>
+                </div>
+
+                <div id="category-{{ category.code }}" class="category-components">
+                    {% set cat_components = components_by_category.get(category.code, []) %}
+                    {% if cat_components %}
+                        {% for component in cat_components %}
+                        <div class="component-select-item {% if component.stock == 0 %}out-of-stock{% endif %}">
+                            <div class="component-select-info">
+                                <strong>{{ component.name }}</strong>
+                                <span class="component-price">{{ "{:,.0f}".format(component.price).replace(",", " ") }} ₽</span>
+                                <span class="component-stock">
+                                    {% if component.stock > 0 %}
+                                        {{ component.stock }} шт.
+                                    {% else %}
+                                        Нет в наличии
+                                    {% endif %}
+                                </span>
+                            </div>
+                            {% if component.stock > 0 %}
+                            <form method="POST" action="{{ url_for('builder.add_component', build_id=build.id) }}" class="add-form">
+                                <input type="hidden" name="component_id" value="{{ component.id }}">
+                                {% if category.allow_multiple %}
+                                <input type="number" name="quantity" value="1" min="1" max="{{ component.stock }}" class="qty-input">
+                                {% endif %}
+                                <button type="submit" class="btn btn-sm btn-primary">+</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="no-components">Нет доступных компонентов</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Правая колонка: текущая сборка -->
+        <div class="builder-current">
+            <div class="current-build-card">
+                <h2>{{ build.name }}</h2>
+
+                <!-- Проблемы совместимости -->
+                {% if issues %}
+                <div class="compatibility-issues">
+                    {% for issue in issues %}
+                    <div class="issue issue-{{ issue.level }}">
+                        {% if issue.level == 'error' %}⛔{% else %}⚠️{% endif %}
+                        {{ issue.message }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Выбранные компоненты -->
+                <div class="selected-components">
+                    {% for category in categories %}
+                        {% set items = build_components.get(category.code, []) %}
+                        <div class="selected-category">
+                            <h4>
+                                {{ category.name }}
+                                {% if category.is_required and not items %}
+                                    <span class="missing">— не выбрано!</span>
+                                {% endif %}
+                            </h4>
+
+                            {% if items %}
+                                {% for item in items %}
+                                <div class="selected-item">
+                                    <div class="selected-item-info">
+                                        <span class="item-name">{{ item.component.name }}</span>
+                                        {% if item.quantity > 1 %}
+                                            <span class="item-qty">× {{ item.quantity }}</span>
+                                        {% endif %}
+                                        <span class="item-price">
+                                            {{ "{:,.0f}".format(item.component.price * item.quantity).replace(",", " ") }} ₽
+                                        </span>
+                                    </div>
+                                    <form method="POST"
+                                          action="{{ url_for('builder.remove_component', build_id=build.id, component_id=item.component.id) }}"
+                                          class="remove-form">
+                                        <button type="submit" class="btn-remove" title="Удалить">×</button>
+                                    </form>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <p class="empty-category">Не выбрано</p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Итого -->
+                <div class="build-summary">
+                    <div class="summary-row">
+                        <span>Компоненты:</span>
+                        <span>{{ "{:,.0f}".format(build.total_price).replace(",", " ") }} ₽</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Энергопотребление:</span>
+                        <span>~{{ build.total_tdp }} W</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>Итого:</span>
+                        <span>{{ "{:,.0f}".format(build.total_price).replace(",", " ") }} ₽</span>
+                    </div>
+                </div>
+
+                <!-- Статус сборки -->
+                <div class="build-status">
+                    {% if build.is_complete and build.compatibility_ok %}
+                        <div class="status-ok">✓ Сборка готова к заказу</div>
+                        <a href="{{ url_for('builder.checkout', build_id=build.id) }}" class="btn btn-primary btn-block btn-lg">
+                            Оформить заказ
+                        </a>
+                    {% elif not build.is_complete %}
+                        <div class="status-warning">⚠ Добавьте все обязательные компоненты</div>
+                    {% elif not build.compatibility_ok %}
+                        <div class="status-error">⛔ Исправьте проблемы совместимости</div>
+                    {% endif %}
+                </div>
+
+                <!-- Действия со сборкой -->
+                <div class="build-actions" style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
+                    <a href="{{ url_for('builder.export_pdf', build_id=build.id) }}"
+                       class="btn btn-outline btn-sm">
+                        📄 Скачать PDF
+                    </a>
+
+                    <form method="POST" action="{{ url_for('builder.delete_build', build_id=build.id) }}"
+                          style="display: inline;"
+                          onsubmit="return confirm('Удалить эту сборку?')">
+                        <button type="submit" class="btn btn-danger btn-sm">Удалить сборку</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleCategory(code) {
+    const el = document.getElementById('category-' + code);
+    el.classList.toggle('collapsed');
+}
+</script>
+{% endblock %}

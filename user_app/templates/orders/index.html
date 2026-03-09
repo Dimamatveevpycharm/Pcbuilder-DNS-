@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Мои заказы — PC Builder{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="page-title">Мои заказы</h1>
+
+    {% if orders %}
+    <div class="orders-list">
+        {% for order in orders %}
+        <div class="order-card">
+            <div class="order-header">
+                <div class="order-number">
+                    <a href="{{ url_for('orders.detail', order_id=order.id) }}">
+                        #{{ order.order_number }}
+                    </a>
+                </div>
+                <div class="order-status status-{{ order.status }}">
+                    {{ OrderStatusInfo.get_name(order.status) }}
+                </div>
+            </div>
+
+            <div class="order-body">
+                <div class="order-info">
+                    <p><strong>Дата:</strong> {{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
+                    <p><strong>Состав:</strong> {{ order.items|length }} компонентов</p>
+                </div>
+                <div class="order-price">
+                    {{ "{:,.0f}".format(order.total_price).replace(",", " ") }} ₽
+                </div>
+            </div>
+
+            <div class="order-footer">
+                <a href="{{ url_for('orders.detail', order_id=order.id) }}" class="btn btn-outline btn-sm">
+                    Подробнее
+                </a>
+                {% if order.tracking_number %}
+                    <span class="tracking">Трек: {{ order.tracking_number }}</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">📦</div>
+        <h2>У вас пока нет заказов</h2>
+        <p>Соберите компьютер и оформите первый заказ</p>
+        <a href="{{ url_for('builder.index') }}" class="btn btn-primary">
+            Перейти к сборке
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

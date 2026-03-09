@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Каталог компонентов — PC Builder{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="page-title">Каталог компонентов</h1>
+
+    <!-- Навигация по категориям -->
+    <div class="category-nav">
+        {% for category in categories %}
+            <a href="#category-{{ category.code }}" class="category-link">
+                {{ category.name }}
+                <span class="count">({{ components_by_category[category.code].components|length }})</span>
+            </a>
+        {% endfor %}
+    </div>
+
+    <!-- Компоненты по категориям -->
+    {% for category in categories %}
+        {% set data = components_by_category[category.code] %}
+        {% if data.components %}
+        <section id="category-{{ category.code }}" class="category-section">
+            <h2 class="category-title">
+                {{ category.name }}
+                {% if category.allow_multiple %}
+                    <span class="badge">Можно несколько</span>
+                {% endif %}
+            </h2>
+
+            {% if category.description %}
+                <p class="category-description">{{ category.description }}</p>
+            {% endif %}
+
+            <div class="components-table-wrapper">
+                <table class="components-table">
+                    <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Характеристики</th>
+                            <th>Наличие</th>
+                            <th>Цена</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for component in data.components %}
+                        <tr>
+                            <td>
+                                <div class="component-info">
+                                    <strong>{{ component.name }}</strong>
+                                    {% if component.brand %}
+                                        <span class="brand">{{ component.brand }}</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="specs-list">
+                                    {% if component.specs %}
+                                        {% for key, value in component.specs.items() %}
+                                            <span class="spec">{{ key }}: {{ value }}</span>
+                                        {% endfor %}
+                                    {% else %}
+                                        <span class="no-specs">—</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <span class="stock {% if component.stock < 5 %}low{% elif component.stock == 0 %}out{% endif %}">
+                                    {{ component.stock }} шт.
+                                </span>
+                            </td>
+                            <td>
+                                <span class="price">{{ "{:,.0f}".format(component.price).replace(",", " ") }} ₽</span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('main.component_detail', component_id=component.id) }}"
+                                   class="btn btn-sm btn-outline">
+                                    Подробнее
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        {% endif %}
+    {% endfor %}
+</div>
+{% endblock %}

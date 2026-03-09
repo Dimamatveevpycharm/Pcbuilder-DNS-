@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация — PC Builder{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="auth-container">
+        <div class="auth-card auth-card-wide">
+            <h1>Регистрация</h1>
+
+            <form method="POST" class="auth-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="username">Имя пользователя *</label>
+                        <input type="text" id="username" name="username" required
+                               minlength="3" placeholder="Минимум 3 символа">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" name="email" required
+                               placeholder="example@mail.com">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="password">Пароль *</label>
+                        <input type="password" id="password" name="password" required
+                               minlength="6" placeholder="Минимум 6 символов">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password_confirm">Подтверждение пароля *</label>
+                        <input type="password" id="password_confirm" name="password_confirm" required
+                               placeholder="Повторите пароль">
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="first_name">Имя</label>
+                        <input type="text" id="first_name" name="first_name"
+                               placeholder="Ваше имя">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="last_name">Фамилия</label>
+                        <input type="text" id="last_name" name="last_name"
+                               placeholder="Ваша фамилия">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Телефон</label>
+                    <input type="tel" id="phone" name="phone"
+                           placeholder="+7 (999) 123-45-67">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">
+                    Зарегистрироваться
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Уже есть аккаунт? <a href="{{ url_for('auth.login') }}">Войти</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

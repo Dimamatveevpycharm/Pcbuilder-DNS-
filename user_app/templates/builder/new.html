@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Новая сборка — PC Builder{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumb">
+        <a href="{{ url_for('builder.index') }}">Мои сборки</a>
+        <span>→</span>
+        <span>Новая сборка</span>
+    </nav>
+
+    <div class="form-container">
+        <h1>Создание новой сборки</h1>
+
+        <form method="POST" class="form">
+            <div class="form-group">
+                <label for="name">Название сборки *</label>
+                <input type="text" id="name" name="name" required
+                       placeholder="Например: Мой игровой ПК">
+            </div>
+
+            <div class="form-group">
+                <label for="build_type">Тип сборки</label>
+                <select id="build_type" name="build_type">
+                    <option value="custom">Пользовательская</option>
+                    <option value="gaming">Игровая</option>
+                    <option value="office">Офисная</option>
+                    <option value="workstation">Рабочая станция</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Описание</label>
+                <textarea id="description" name="description" rows="3"
+                          placeholder="Опишите назначение сборки..."></textarea>
+            </div>
+
+            <div class="form-actions">
+                <a href="{{ url_for('builder.index') }}" class="btn btn-outline">Отмена</a>
+                <button type="submit" class="btn btn-primary">Создать и перейти к сборке</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

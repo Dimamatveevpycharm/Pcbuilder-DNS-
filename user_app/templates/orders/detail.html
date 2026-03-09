@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Заказ #{{ order.order_number }} — PC Builder{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav class="breadcrumb">
+        <a href="{{ url_for('orders.index') }}">Мои заказы</a>
+        <span>→</span>
+        <span>#{{ order.order_number }}</span>
+    </nav>
+
+    <div class="order-detail">
+        <div class="order-detail-header">
+            <div>
+                <h1>Заказ #{{ order.order_number }}</h1>
+                <p class="order-date">от {{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
+            </div>
+            <div class="order-status-big status-{{ order.status }}">
+                {{ OrderStatusInfo.get_name(order.status) }}
+            </div>
+        </div>
+
+        <!-- Прогресс заказа -->
+        <div class="order-progress">
+            {% set statuses = ['pending', 'confirmed', 'paid', 'assembling', 'testing', 'shipping', 'delivered'] %}
+            {% set current_index = statuses.index(order.status) if order.status in statuses else -1 %}
+
+            {% for status in statuses %}
+                {% set index = loop.index0 %}
+                <div class="progress-step {% if index < current_index %}completed{% elif index == current_index %}current{% endif %}">
+                    <div class="step-dot"></div>
+                    <div class="step-label">{{ OrderStatusInfo.get_name(status) }}</div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Основная информация -->
+        <div class="order-detail-grid">
+            <div class="order-detail-main">
+                <!-- Состав заказа -->
+                <div class="order-section">
+                    <h3>Состав заказа</h3>
+                    <table class="order-items-table">
+                        <thead>
+                            <tr>
+                                <th>Компонент</th>
+                                <th>Кол-во</th>
+                                <th>Цена</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.items %}
+                            <tr>
+                                <td>
+                                    <span class="item-category">{{ item.component_category }}</span>
+                                    {{ item.component_name }}
+                                </td>
+                                <td>{{ item.quantity }}</td>
+                                <td>{{ "{:,.0f}".format(item.price * item.quantity).replace(",", " ") }} ₽</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- История заказа -->
+                <div class="order-section">
+                    <h3>История изменений</h3>
+                    <div class="order-history">
+                        {% for record in order.history|reverse %}
+                        <div class="history-item">
+                            <div class="history-date">{{ record.created_at.strftime('%d.%m.%Y %H:%M') }}</div>
+                            <div class="history-change">
+                                {% if record.old_status %}
+                                    {{ OrderStatusInfo.get_name(record.old_status) }} →
+                                {% endif %}
+                                <strong>{{ OrderStatusInfo.get_name(record.new_status) }}</strong>
+                            </div>
+                            {% if record.comment %}
+                                <div class="history-comment">{{ record.comment }}</div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Боковая панель -->
+            <div class="order-detail-sidebar">
+                <!-- Итого -->
+                <div class="order-totals-card">
+                    <h3>Стоимость</h3>
+                    <div class="total-row">
+                        <span>Компоненты:</span>
+                        <span>{{ "{:,.0f}".format(order.subtotal).replace(",", " ") }} ₽</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Сборка:</span>
+                        <span>{{ "{:,.0f}".format(order.assembly_fee).replace(",", " ") }} ₽</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Доставка:</span>
+                        <span>{{ "{:,.0f}".format(order.shipping_fee).replace(",", " ") }} ₽</span>
+                    </div>
+                    {% if order.discount > 0 %}
+                    <div class="total-row discount">
+                        <span>Скидка:</span>
+                        <span>-{{ "{:,.0f}".format(order.discount).replace(",", " ") }} ₽</span>
+                    </div>
+                    {% endif %}
+                    <div class="total-row grand-total">
+                        <span>Итого:</span>
+                        <span>{{ "{:,.0f}".format(order.total_price).replace(",", " ") }} ₽</span>
+                    </div>
+                </div>
+
+                <!-- Доставка -->
+                <div class="order-info-card">
+                    <h3>Доставка</h3>
+                    <p>{{ order.shipping_address or 'Адрес не указан' }}</p>
+                    {% if order.tracking_number %}
+                        <p class="tracking-number">
+                            <strong>Трек-номер:</strong><br>
+                            {{ order.tracking_number }}
+                        </p>
+                    {% endif %}
+                </div>
+
+                <!-- Действия -->
+                {% if order.status in ['pending', 'confirmed'] %}
+                <div class="order-actions">
+                    <form method="POST" action="{{ url_for('orders.cancel', order_id=order.id) }}"
+                          onsubmit="return confirm('Отменить заказ?')">
+                        <input type="hidden" name="reason" value="Отменено клиентом">
+                        <button type="submit" class="btn btn-danger btn-block">
+                            Отменить заказ
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
