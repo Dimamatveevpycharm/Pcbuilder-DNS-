@@ -20,6 +20,7 @@ from admin_panel.views.components_view import ComponentsView
 from admin_panel.views.orders_view import OrdersView
 from admin_panel.views.users_view import UsersView
 from admin_panel.views.templates_view import TemplatesView
+from admin_panel.views.finance_view import FinanceView  # ← ДОБАВЛЕНО
 
 from common.database import init_db, get_session
 
@@ -107,6 +108,7 @@ class AdminApp(ctk.CTk):
             ("📦", "Заказы", "orders"),
             ("👥", "Пользователи", "users"),
             ("📋", "Шаблоны сборок", "templates"),
+            ("💰", "Финансы", "finance"),  # ← ДОБАВЛЕНО
         ]
 
         self.menu_buttons = {}
@@ -178,6 +180,7 @@ class AdminApp(ctk.CTk):
             "orders": OrdersView,
             "users": UsersView,
             "templates": TemplatesView,
+            "finance": FinanceView,  # ← ДОБАВЛЕНО
         }
 
         view_class = views.get(view_name)
