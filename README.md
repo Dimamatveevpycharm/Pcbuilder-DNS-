@@ -1,4 +1,4 @@
-```markdown
+
 # 🖥️ PC Builder — Система сборки персональных компьютеров
 
 Курсовой проект по дисциплине "Технологии программирования".
@@ -15,7 +15,7 @@
 
 
 
-```
+
 
 
 ## 🚀 Установка и запуск
@@ -23,8 +23,8 @@
 ### 1. Клонирование и установка зависимостей
 
 ```bash
-git clone <repository-url>
-cd pc_assembly_project
+git clone https://github.com/Dimamatveevpycharm/Pcbuilder-DNS-.git  
+cd Pcbuilder-DNS-
 pip install -r requirements.txt
 ```
 
